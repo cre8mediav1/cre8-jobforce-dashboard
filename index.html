@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jobforce × CRE8 Media | Performance dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0a0a0a;
+      color: #ffffff;
+      min-height: 100vh;
+      padding: 2rem;
+      line-height: 1.4;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 0.5px solid rgba(242, 148, 0, 0.25);
+    }
+
+    .header h1 {
+      font-size: 22px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .header .accent { color: #F29400; }
+
+    .header p {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .live-badge {
+      font-size: 12px;
+      color: #F29400;
+      font-weight: 500;
+      padding: 6px 12px;
+      border: 0.5px solid rgba(242, 148, 0, 0.4);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .live-badge::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #F29400;
+    }
+
+    .demo-badge {
+      background: rgba(248, 113, 113, 0.15);
+      border: 0.5px solid rgba(248, 113, 113, 0.4);
+      color: #f87171;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-left: 10px;
+    }
+
+    .hero {
+      background: #F29400;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 12px;
+      color: #000000;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .hero-label {
+      font-size: 13px;
+      color: rgba(0, 0, 0, 0.65);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .hero-value {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+
+    .hero-percentage {
+      font-size: 48px;
+      font-weight: 500;
+      line-height: 1;
+    }
+
+    .hero-ratio {
+      font-size: 14px;
+      color: rgba(0, 0, 0, 0.7);
+    }
+
+    .hero-compare {
+      text-align: right;
+    }
+
+    .hero-compare .label {
+      font-size: 11px;
+      color: rgba(0, 0, 0, 0.55);
+      margin-bottom: 4px;
+    }
+
+    .hero-compare .value {
+      font-size: 18px;
+      font-weight: 500;
+      color: rgba(0, 0, 0, 0.5);
+    }
+
+    .hero-compare .note {
+      font-size: 10px;
+      color: rgba(0, 0, 0, 0.45);
+      margin-top: 2px;
+    }
+
+    .hero-trend {
+      display: flex;
+      gap: 8px;
+      padding-top: 14px;
+      border-top: 0.5px solid rgba(0, 0, 0, 0.15);
+    }
+
+    .trend-month {
+      flex: 1;
+      text-align: center;
+      padding: 6px 0;
+    }
+
+    .trend-month.current {
+      background: rgba(0, 0, 0, 0.12);
+      border-radius: 8px;
+    }
+
+    .trend-month .name {
+      font-size: 10px;
+      color: rgba(0, 0, 0, 0.55);
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+
+    .trend-month.current .name {
+      color: rgba(0, 0, 0, 0.7);
+    }
+
+    .trend-month .val {
+      font-size: 16px;
+      font-weight: 500;
+      color: rgba(0, 0, 0, 0.75);
+    }
+
+    .trend-month.current .val {
+      color: #000000;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .card {
+      background: #161616;
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+
+    .card.highlight {
+      border: 0.5px solid rgba(242, 148, 0, 0.4);
+    }
+
+    .card-label {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.55);
+      margin-bottom: 8px;
+    }
+
+    .card-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .card-value {
+      font-size: 30px;
+      font-weight: 500;
+      line-height: 1;
+    }
+
+    .card.highlight .card-value {
+      color: #F29400;
+    }
+
+    .card-unit {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .card-diff {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .card-diff.positive { color: #4ade80; }
+    .card-diff.negative { color: #f87171; }
+
+    .card-sub {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.5);
+      margin-top: 10px;
+    }
+
+    .chart-card {
+      background: #161616;
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 1rem;
+    }
+
+    .chart-title {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.7);
+      font-weight: 500;
+    }
+
+    .chart-period {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+
+    .legend span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .legend-box {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+    }
+
+    .chart-wrapper {
+      position: relative;
+      width: 100%;
+      height: 240px;
+    }
+
+    .footer {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 0.5px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    .loading, .error {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .error {
+      color: #f87171;
+    }
+
+    .error code {
+      display: block;
+      margin-top: 1rem;
+      padding: 1rem;
+      background: rgba(248, 113, 113, 0.1);
+      border-radius: 8px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.7);
+      text-align: left;
+      max-width: 800px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    @media (max-width: 768px) {
+      body { padding: 1rem; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .hero-percentage { font-size: 36px; }
+      .header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="content">
+      <div class="loading">Dashboard data wordt opgehaald...</div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://cre8media.app.n8n.cloud/webhook/8fd0feca-dd28-4836-9dbf-482ae23e1273';
+
+    function formatNumber(num) {
+      return num.toLocaleString('nl-NL');
+    }
+
+    function formatPercentage(num) {
+      return num.toString().replace('.', ',') + '%';
+    }
+
+    function formatRating(num) {
+      return num.toString().replace('.', ',');
+    }
+
+    function formatTimestamp(iso) {
+      const d = new Date(iso);
+      const date = d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+      const time = d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+      return `${date} · ${time}`;
+    }
+
+    function renderDashboard(data) {
+      const demoBadge = data.demoMode ? '<span class="demo-badge">DEMO DATA</span>' : '';
+
+      const jobforceCompare = data.conversie.jobforceGemiddelde !== null
+        ? `<div class="value" style="color: #000;">${formatPercentage(data.conversie.jobforceGemiddelde)}</div>`
+        : `<div class="value">— %</div><div class="note">(nog op te vragen)</div>`;
+
+      const trendHtml = data.conversie.maandtrend.map(m => `
+        <div class="trend-month ${m.lopend ? 'current' : ''}">
+          <div class="name">${m.maand}${m.lopend ? ' *' : ''}</div>
+          <div class="val">${formatPercentage(m.waarde)}${m.lopend ? ' ↗' : ''}</div>
+        </div>
+      `).join('');
+
+      const leadsDiff = data.leadsDezeMaand.verschil;
+      const kandDiff = data.kandidatenDezeMaand.verschil;
+
+      const html = `
+        <div class="header">
+          <div>
+            <h1>Jobforce <span class="accent">×</span> CRE8 Media${demoBadge}</h1>
+            <p>Performance dashboard</p>
+          </div>
+          <div class="live-badge">Live data</div>
+        </div>
+
+        <div class="hero">
+          <div class="hero-top">
+            <div>
+              <div class="hero-label">Conversie leads → kandidaten</div>
+              <div class="hero-value">
+                <div class="hero-percentage">${formatPercentage(data.conversie.huidig)}</div>
+                <div class="hero-ratio">${data.conversie.ratio} leads wordt kandidaat</div>
+              </div>
+            </div>
+            <div class="hero-compare">
+              <div class="label">Jobforce-gemiddelde</div>
+              ${jobforceCompare}
+            </div>
+          </div>
+          <div class="hero-trend">${trendHtml}</div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-label">Leads deze maand</div>
+            <div class="card-value-row">
+              <div class="card-value">${formatNumber(data.leadsDezeMaand.aantal)}</div>
+              <div class="card-diff ${leadsDiff >= 0 ? 'positive' : 'negative'}">
+                ${leadsDiff >= 0 ? '↗ +' : '↘ '}${leadsDiff}%
+              </div>
+            </div>
+            <div class="card-sub">vs. ${data.leadsDezeMaand.vorigeMaandRange} (${data.leadsDezeMaand.vorigeMaandAantal})</div>
+          </div>
+
+          <div class="card">
+            <div class="card-label">Kandidaten deze maand</div>
+            <div class="card-value-row">
+              <div class="card-value">${formatNumber(data.kandidatenDezeMaand.aantal)}</div>
+              <div class="card-diff ${kandDiff >= 0 ? 'positive' : 'negative'}">
+                ${kandDiff >= 0 ? '↗ +' : '↘ '}${kandDiff}%
+              </div>
+            </div>
+            <div class="card-sub">vs. ${data.kandidatenDezeMaand.vorigeMaandRange} (${data.kandidatenDezeMaand.vorigeMaandAantal})</div>
+          </div>
+
+          <div class="card highlight">
+            <div class="card-label">Gemiddelde rating</div>
+            <div class="card-value-row">
+              <div class="card-value">${formatRating(data.gemiddeldeRating.waarde)}</div>
+              <div class="card-unit">/10</div>
+            </div>
+            <div class="card-sub">${formatNumber(data.gemiddeldeRating.totaalBeoordeeld)} kandidaten beoordeeld</div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title">Leads & kandidaten — laatste 12 weken</div>
+            <div class="chart-period">Wekelijks</div>
+          </div>
+          <div class="legend">
+            <span><span class="legend-box" style="background:#F29400;"></span>Leads</span>
+            <span><span class="legend-box" style="background:#ffffff;"></span>Kandidaten</span>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="trendChart"></canvas>
+          </div>
+        </div>
+
+        <div class="footer">
+          <span>Periode grafiek: ${data.chart12Weken.periode}${data.conversie.maandtrend.find(m => m.lopend) ? ' · * lopende maand' : ''}</span>
+          <span>Laatste update: ${formatTimestamp(data.laatsteUpdate)}</span>
+        </div>
+      `;
+
+      document.getElementById('content').innerHTML = html;
+
+      new Chart(document.getElementById('trendChart'), {
+        type: 'bar',
+        data: {
+          labels: data.chart12Weken.weken,
+          datasets: [
+            { label: 'Leads', data: data.chart12Weken.leads, backgroundColor: '#F29400', borderRadius: 4 },
+            { label: 'Kandidaten', data: data.chart12Weken.kandidaten, backgroundColor: '#ffffff', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { mode: 'index' } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: 'rgba(255,255,255,0.5)', font: { size: 11 } } },
+            y: { grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: 'rgba(255,255,255,0.5)', font: { size: 11 } }, beginAtZero: true }
+          }
+        }
+      });
+    }
+
+    function renderError(err) {
+      document.getElementById('content').innerHTML = `
+        <div class="error">
+          <strong>Kon dashboard niet laden.</strong>
+          <code>${err.message || err}</code>
+          <p style="margin-top:1rem; color: rgba(255,255,255,0.5); font-size: 12px;">
+            Veelvoorkomende oorzaken: workflow staat niet op Active in n8n,
+            CORS-instelling moet nog toegevoegd in n8n, of de webhook-URL is gewijzigd.
+          </p>
+        </div>
+      `;
+    }
+
+    fetch(API_URL)
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then(data => renderDashboard(data))
+      .catch(err => renderError(err));
+  </script>
+</body>
+</html>
