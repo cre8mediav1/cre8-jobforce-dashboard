@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Studio Gym × Easy Active · Performance dashboard</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏋️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#FFFFFF; --card:#EEF1F4; --hero:#1C1C1C; --hero-inner:#2A2A2A;
+  --accent:#84D62B; --accent-ink:#1A1A1A;
+  --ink:#1A1A1A; --muted:#6B7280; --line:#DCE1E6; --pill-line:#D5DAE0;
+  --pos:#1F9D3A; --neg:#E5484D; --neutral:#8A9099; --grid:rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111315; --card:#1C1F23; --hero:#000000; --hero-inner:#1F2226;
+    --ink:#F1F3F5; --muted:#9AA1AB; --line:#2C3137; --pill-line:#353B42;
+    --pos:#4CC764; --neg:#FF6B6F; --grid:rgba(255,255,255,.07);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111315; --card:#1C1F23; --hero:#000000; --hero-inner:#1F2226;
+  --ink:#F1F3F5; --muted:#9AA1AB; --line:#2C3137; --pill-line:#353B42;
+  --pos:#4CC764; --neg:#FF6B6F; --grid:rgba(255,255,255,.07);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:32px 20px 48px}
+h1,h2,.num{font-family:Poppins,Inter,system-ui,sans-serif}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand .logo{font-family:Poppins,sans-serif;font-weight:800;font-size:18px;letter-spacing:-.01em}
+.brand .x{color:var(--muted);font-size:13px}
+.brand .cre8{font-family:Poppins,sans-serif;font-weight:800;font-size:26px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin-top:4px}
+.top-right{display:flex;align-items:center;gap:10px}
+.badge{background:var(--card);border-radius:999px;padding:8px 14px;font-size:13px;color:var(--muted);white-space:nowrap}
+.badge b{color:var(--ink);font-weight:600}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--pos);margin-right:8px;vertical-align:middle}
+.dot.warn{background:#E8A21B}
+.icon-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--pill-line);background:transparent;cursor:pointer;display:grid;place-items:center}
+
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 20px}
+.flabel{color:var(--muted);font-size:12px;margin-right:4px}
+.pill{border:1px solid var(--pill-line);background:transparent;border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:500;font-size:13px}
+.pill[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.sep{width:1px;height:22px;background:var(--line);margin:0 6px}
+.dates{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
+.dates input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--pill-line);border-radius:8px;padding:5px 8px}
+
+.hero{background:var(--hero);color:#fff;border-radius:18px;padding:24px 26px;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center}
+.hero .lbl{color:#C9CDD2;font-size:13px}
+.hero .big{font-size:52px;font-weight:800;line-height:1.05;margin:4px 0 6px}
+.hero .big small{font-size:20px;font-weight:600;color:#C9CDD2;margin-left:6px}
+.hero .line2{color:#9DA3AA;font-size:13px;margin-top:4px}
+.minis{display:flex;gap:10px}
+.mini{background:var(--hero-inner);border-radius:12px;padding:12px 14px;min-width:140px}
+.mini.on{background:var(--accent);color:var(--accent-ink)}
+.mini .t{font-size:11px;font-weight:600;letter-spacing:.02em}
+.mini .d{font-size:11px;opacity:.7}
+.mini .v{font-family:Poppins,sans-serif;font-weight:700;font-size:20px;margin-top:6px}
+.mini .v small{font-size:12px;font-weight:500;opacity:.8}
+.mini .c{font-size:12px;margin-top:2px}
+
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+.card{background:var(--card);border-radius:14px;padding:18px}
+.card::before{content:"";display:block;width:26px;height:4px;border-radius:4px;background:var(--accent);margin-bottom:12px}
+.card.soft::before{background:#9DB9E3}
+.card .k{font-size:13px}
+.card .v{font-family:Poppins,sans-serif;font-weight:700;font-size:28px;line-height:1.2;margin:4px 0}
+.card .v small{font-size:16px;font-weight:500;color:var(--muted)}
+.card .s{font-size:12px;color:var(--muted)}
+.card .v .pos,.card .v .neg,.card .v .neu{font-family:Inter,system-ui,sans-serif;font-size:13px;font-weight:600;vertical-align:middle;margin-left:6px}
+.tag{display:inline-block;border:1px solid var(--pill-line);border-radius:6px;padding:0 6px;font-size:11px;color:var(--muted);margin-left:6px;vertical-align:1px;font-weight:500}
+.pos{color:var(--pos)} .neg{color:var(--neg)} .neu{color:var(--neutral)}
+
+.section{background:var(--card);border-radius:16px;padding:22px;margin-top:14px}
+.section::before{content:"";display:block;width:26px;height:4px;border-radius:4px;background:var(--accent);margin-bottom:12px}
+.section h2{font-size:18px;margin:0}
+.section .desc{color:var(--muted);font-size:13px;margin:2px 0 14px}
+.chart-box{position:relative;height:280px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:10px;font-size:13px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-1px}
+
+.tscroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:760px;font-variant-numeric:tabular-nums}
+th{font-size:12px;color:var(--muted);font-weight:500;text-align:right;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+th:first-child,td:first-child{text-align:left}
+th .arr{opacity:.25;margin-left:3px}
+th[aria-sort] .arr{opacity:1}
+td{padding:13px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+tfoot td{font-weight:700;border-bottom:none}
+.loc{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.sq{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.share{display:inline-flex;align-items:center;gap:8px}
+.bar{width:64px;height:6px;border-radius:6px;background:var(--line);overflow:hidden;display:inline-block}
+.bar i{display:block;height:100%;border-radius:6px}
+.pending td{color:var(--muted)}
+.camp{max-width:360px;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:bottom}
+
+.wait{border:1.5px dashed var(--pill-line);border-radius:16px;padding:22px;margin-top:14px;display:flex;align-items:center;gap:20px}
+.wait .bar2{width:26px;height:4px;background:var(--neutral);border-radius:4px;flex:none}
+.wait h2{font-size:17px;margin:0 0 4px}
+.wait p{margin:0;color:var(--muted);font-size:13px;max-width:560px}
+.wait .btn{margin-left:auto;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:9px 16px;font-weight:700;font-size:12px;white-space:nowrap}
+
+.state{background:var(--card);border-radius:16px;padding:40px 24px;text-align:center;margin-top:14px}
+.state h2{margin:0 0 6px;font-size:18px}
+.state p{margin:0 0 16px;color:var(--muted)}
+.skel{background:linear-gradient(90deg,var(--card) 0%,var(--line) 50%,var(--card) 100%);background-size:200% 100%;animation:sh 1.4s infinite;border-radius:14px}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@media (prefers-reduced-motion: reduce){.skel{animation:none}}
+
+footer{display:flex;justify-content:space-between;gap:20px;color:var(--muted);font-size:12px;margin-top:24px;padding-top:14px;border-top:1px solid var(--line)}
+footer div:last-child{text-align:right}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr}
+  .minis{flex-wrap:wrap}
+  .grid4{grid-template-columns:repeat(2,1fr)}
+  .dates{margin-left:0}
+}
+@media (max-width:560px){
+  .grid4,.grid2{grid-template-columns:1fr}
+  .hero .big{font-size:42px}
+  .mini{min-width:0;flex:1 1 45%}
+  .wait{flex-direction:column;align-items:flex-start}
+  .wait .btn{margin-left:0}
+  footer{flex-direction:column} footer div:last-child{text-align:left}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <div class="brand">
+        <span class="logo">STUDIO GYM</span><span class="x">×</span>
+        <span class="logo">EASY ACTIVE</span><span class="x">×</span>
+        <span class="cre8">CR<span style="letter-spacing:-.1em">≡</span>8</span>
+      </div>
+      <div class="sub" id="subtitle">Performance dashboard, Meta websiteverkeer</div>
+    </div>
+    <div class="top-right">
+      <div class="badge" id="freshBadge"><span class="dot"></span>Data laden…</div>
+      <button class="icon-btn" id="themeBtn" aria-label="Wissel licht of donker thema">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="filters" aria-label="Filters">
+    <span class="flabel">Periode</span>
+    <button class="pill" data-period="7">Laatste 7 dagen</button>
+    <button class="pill" data-period="14">Laatste 14 dagen</button>
+    <button class="pill" data-period="30">Laatste 30 dagen</button>
+    <button class="pill" data-period="month">Deze maand</button>
+    <button class="pill" data-period="lastmonth">Vorige maand</button>
+    <span class="sep"></span>
+    <button class="pill" data-merk="all">Alle merken</button>
+    <button class="pill" data-merk="Studio Gym">Studio Gym</button>
+    <button class="pill" data-merk="Easy Active">Easy Active</button>
+    <div class="dates">
+      van <input type="date" id="from">
+      tot <input type="date" id="to">
+    </div>
+  </nav>
+
+  <div id="loading">
+    <div class="skel" style="height:150px"></div>
+    <div class="grid4"><div class="skel" style="height:110px"></div><div class="skel" style="height:110px"></div><div class="skel" style="height:110px"></div><div class="skel" style="height:110px"></div></div>
+    <div class="skel" style="height:320px;margin-top:14px"></div>
+  </div>
+
+  <div id="errorState" class="state" hidden>
+    <h2>De cijfers konden niet worden geladen</h2>
+    <p>De verbinding met de databron is mislukt. Probeer het over een paar minuten opnieuw.</p>
+    <button class="pill" id="retryBtn" aria-pressed="true">Opnieuw laden</button>
+  </div>
+
+  <div id="emptyState" class="state" hidden>
+    <h2>Nog geen cijfers beschikbaar</h2>
+    <p>Zodra de eerste synchronisatie met Meta is gedraaid, verschijnen de cijfers hier.</p>
+  </div>
+
+  <main id="app" hidden>
+    <section class="hero" aria-live="polite">
+      <div>
+        <div class="lbl" id="heroLbl"></div>
+        <div class="big num" id="heroBig"></div>
+        <div id="heroLine"></div>
+        <div class="line2" id="heroLine2"></div>
+      </div>
+      <div class="minis" id="minis"></div>
+    </section>
+
+    <div class="grid4" id="kpis"></div>
+    <div class="grid2" id="brands"></div>
+
+    <section class="section">
+      <h2>Spend per dag</h2>
+      <p class="desc" id="spendDesc"></p>
+      <div class="legend" id="legend"></div>
+      <div class="chart-box"><canvas id="spendChart" aria-label="Spend per dag per locatie"></canvas></div>
+    </section>
+
+    <section class="section">
+      <h2>Per locatie</h2>
+      <p class="desc" id="locDesc"></p>
+      <div class="tscroll"><table id="locTable"></table></div>
+    </section>
+
+    <section class="section">
+      <h2>Per campagne</h2>
+      <p class="desc" id="campDesc"></p>
+      <div class="tscroll"><table id="campTable"></table></div>
+    </section>
+
+    <section class="section">
+      <h2>Gemiddelde CPC per dag</h2>
+      <p class="desc">Totale spend gedeeld door totale linkkliks, alle geselecteerde locaties samen</p>
+      <div class="chart-box" style="height:240px"><canvas id="cpcChart" aria-label="CPC per dag"></canvas></div>
+    </section>
+
+    <section class="wait">
+      <span class="bar2"></span>
+      <div>
+        <h2>Na de klik: aanmeldingen per locatie</h2>
+        <p>Hoeveel websitebezoekers worden uiteindelijk lid? Zodra Studio Gym en Easy Active aanmeldingen per locatie delen, tonen we hier wat een nieuw lid werkelijk kost.</p>
+      </div>
+      <span class="btn">Wacht op data</span>
+    </section>
+  </main>
+
+  <footer>
+    <div id="footSource">Bron: Meta Ads. Kliks zijn linkkliks. CPC is totale spend gedeeld door totale linkkliks.</div>
+    <div><span id="footRange"></span><br>Dashboard door CRE8 Media</div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  // ---------- configuratie ----------
+  var API_URL = "https://cre8media.app.n8n.cloud/webhook/studio-gym-dashboard-data";
+  var EXPECTED_EASY_ACTIVE = 2;          // placeholders zolang Easy Active niet gekoppeld is
+  var REFRESH_MS = 30 * 60 * 1000;       // data opnieuw ophalen elke 30 minuten
+  var PALETTE = ["#4B9B1E","#3E3A9E","#E8552B","#E06C9F","#2F6FDB","#F09A0B","#14A3A3","#9A8CD8","#C2410C","#0E7490","#B5BAC1"];
+
+  // ---------- helpers ----------
+  var MONTHS=["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
+  var eur0=new Intl.NumberFormat("nl-NL",{style:"currency",currency:"EUR",maximumFractionDigits:0});
+  var eur2=new Intl.NumberFormat("nl-NL",{style:"currency",currency:"EUR",minimumFractionDigits:2,maximumFractionDigits:2});
+  var int=new Intl.NumberFormat("nl-NL");
+  var dec1=new Intl.NumberFormat("nl-NL",{maximumFractionDigits:1});
+  function $(id){return document.getElementById(id);}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function parseISO(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
+  function cssVar(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+  function hexA(hex,al){var n=parseInt(hex.slice(1),16);return "rgba("+(n>>16)+","+((n>>8)&255)+","+(n&255)+","+al+")";}
+
+  var D = null; // opgebouwde dataset
+  var state = {period:"7", merk:"all", a:0, b:0};
+
+  function dateAt(i){var d=new Date(D.start);d.setDate(d.getDate()+i);return d;}
+  function dLabel(i){var d=dateAt(i);return d.getDate()+" "+MONTHS[d.getMonth()];}
+  function iso(i){var d=dateAt(i);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+  function idxOfDate(d){return Math.round((d-D.start)/864e5);}
+  function idxOf(s){return idxOfDate(parseISO(s));}
+
+  // ---------- data ophalen ----------
+  function show(which){
+    $("loading").hidden = which!=="loading";
+    $("errorState").hidden = which!=="error";
+    $("emptyState").hidden = which!=="empty";
+    $("app").hidden = which!=="app";
+  }
+
+  function load(initial){
+    if(initial) show("loading");
+    return fetch(API_URL,{cache:"no-store"})
+      .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+      .then(function(json){
+        if(!json || !json.eerste_datum || !json.laatste_datum || !Array.isArray(json.campagnes) || !json.campagnes.length){
+          show("empty"); setBadge(null); return;
+        }
+        var keepSelection = D && !initial;
+        build(json);
+        if(!keepSelection){ setPeriod(state.period); }
+        else { state.a=Math.min(state.a,D.N-1); state.b=Math.min(state.b,D.N-1); if(state.period!=="custom") setPeriod(state.period); }
+        show("app");
+        render();
+        buildCharts();
+      })
+      .catch(function(){ if(initial || !D) { show("error"); setBadge(null,true); } });
+  }
+
+  function build(json){
+    var start = parseISO(json.eerste_datum), end = parseISO(json.laatste_datum);
+    var N = Math.round((end-start)/864e5)+1;
+    D = {start:start, N:N, raw:json};
+
+    // kleur per locatie (vaste volgorde: accountlijst, daarna overige)
+    var order=[];
+    (json.locaties||[]).forEach(function(l){ if(l.locatie && order.indexOf(l.locatie)<0) order.push(l.locatie); });
+    json.campagnes.forEach(function(k){ if(k.locatie && order.indexOf(k.locatie)<0) order.push(k.locatie); });
+    D.colors={}; order.forEach(function(l,i){ D.colors[l]=PALETTE[i%PALETTE.length]; });
+
+    D.campaigns = json.campagnes.map(function(k){
+      var s=new Array(N).fill(0), c=new Array(N).fill(0);
+      Object.keys(k.dagen||{}).forEach(function(day){
+        var i=Math.round((parseISO(day)-start)/864e5);
+        if(i>=0&&i<N){ s[i]=Number(k.dagen[day].spend)||0; c[i]=Number(k.dagen[day].link_clicks)||0; }
+      });
+      var name=k.campaign_name||"Campagne";
+      if(k.locatie && name.toLowerCase().indexOf(String(k.locatie).toLowerCase())<0){ name += " ("+k.locatie+")"; }
+      return {loc:k.locatie||"Onbekend", merk:k.merk||"Studio Gym", color:D.colors[k.locatie]||"#8A9099", name:name, s:s, c:c};
+    });
+
+    var withData={}; D.campaigns.forEach(function(k){ withData[k.loc]=true; });
+    D.pending = (json.locaties||[]).filter(function(l){ return l.actief!==false && !withData[l.locatie]; })
+      .map(function(l){ return {loc:l.locatie, merk:l.merk, color:D.colors[l.locatie]||"#B5BAC1", text:"Nog geen data"}; });
+    var hasEA = (json.locaties||[]).some(function(l){return l.merk==="Easy Active";}) || D.campaigns.some(function(k){return k.merk==="Easy Active";});
+    if(!hasEA){ for(var i=1;i<=EXPECTED_EASY_ACTIVE;i++){ D.pending.push({loc:"Easy Active locatie "+i, merk:"Easy Active", color:"#B5BAC1", text:"Koppeling volgt"}); } }
+
+    D.locCount = {};
+    order.forEach(function(l){
+      var m = ((json.locaties||[]).filter(function(x){return x.locatie===l;})[0]||{}).merk || (D.campaigns.filter(function(k){return k.loc===l;})[0]||{}).merk;
+      if(m){ D.locCount[m]=(D.locCount[m]||0)+1; }
+    });
+
+    $("from").min=$("to").min=iso(0); $("from").max=$("to").max=iso(N-1);
+    setBadge(json);
+    var nLoc = order.length + (hasEA?0:EXPECTED_EASY_ACTIVE);
+    $("subtitle").textContent="Performance dashboard, Meta websiteverkeer, "+nLoc+" locaties";
+    $("footRange").textContent="Beschikbare data: "+dLabel(0)+" "+dateAt(0).getFullYear()+" – "+dLabel(N-1)+" "+dateAt(N-1).getFullYear();
+    $("footSource").textContent="Bron: Meta Ads, "+(json.locaties||[]).length+" gekoppelde advertentieaccounts"+(hasEA?"":" (Easy Active volgt)")+". Kliks zijn linkkliks. CPC is totale spend gedeeld door totale linkkliks.";
+  }
+
+  function setBadge(json, failed){
+    var b=$("freshBadge");
+    if(failed){ b.innerHTML='<span class="dot warn"></span>Geen verbinding'; return; }
+    if(!json){ b.innerHTML='<span class="dot warn"></span>Nog geen data'; return; }
+    var last=parseISO(json.laatste_datum), today=new Date(); today.setHours(0,0,0,0);
+    var lagDays=Math.round((today-last)/864e5);
+    var stale = lagDays>2;
+    var syncTxt="";
+    if(json.laatste_sync){ var s=new Date(json.laatste_sync); syncTxt=" · bijgewerkt "+s.getDate()+" "+MONTHS[s.getMonth()]+" "+String(s.getHours()).padStart(2,"0")+":"+String(s.getMinutes()).padStart(2,"0"); }
+    b.innerHTML='<span class="dot'+(stale?" warn":"")+'"></span>Data t/m <b>'+last.getDate()+" "+MONTHS[last.getMonth()]+" "+last.getFullYear()+"</b>"+esc(syncTxt);
+  }
+
+  // ---------- periodes ----------
+  function setPeriod(p){
+    state.period=p; var N=D.N, last=dateAt(N-1);
+    if(p==="7"){state.a=Math.max(0,N-7);state.b=N-1;}
+    else if(p==="14"){state.a=Math.max(0,N-14);state.b=N-1;}
+    else if(p==="30"){state.a=Math.max(0,N-30);state.b=N-1;}
+    else if(p==="month"){state.a=Math.max(0,idxOfDate(new Date(last.getFullYear(),last.getMonth(),1)));state.b=N-1;}
+    else if(p==="lastmonth"){
+      var fa=idxOfDate(new Date(last.getFullYear(),last.getMonth()-1,1));
+      var fb=idxOfDate(new Date(last.getFullYear(),last.getMonth(),0));
+      state.a=Math.max(0,fa); state.b=Math.max(0,Math.min(N-1,fb));
+    }
+  }
+  function camps(){return D.campaigns.filter(function(c){return state.merk==="all"||c.merk===state.merk;});}
+  function pend(){return D.pending.filter(function(c){return state.merk==="all"||c.merk===state.merk;});}
+  function sumRange(list,a,b){
+    var s=0,c=0;
+    list.forEach(function(k){for(var i=a;i<=b;i++){s+=k.s[i];c+=k.c[i];}});
+    return {spend:s,clicks:c,days:b-a+1,cpc:c?s/c:null};
+  }
+  function prevRange(a,b,steps){var len=b-a+1;var na=a-len*steps,nb=b-len*steps;return na>=0?[na,nb]:null;}
+
+  function delta(cur,prev,kind,prevClicks){
+    if(prev==null||cur==null)return '<span class="neu">geen vergelijking</span>';
+    if(kind==="clicks"&&prevClicks<50){
+      var diff=cur-prev;var cls=diff>0?"pos":diff<0?"neg":"neu";var ar=diff>0?"↗":diff<0?"↘":"→";
+      return '<span class="'+cls+'">'+ar+" "+(diff>0?"+":"")+int.format(diff)+' kliks</span>';
+    }
+    if(prev===0)return '<span class="neu">nieuw</span>';
+    var pct=(cur-prev)/prev*100;
+    var good=kind==="cpc"?pct<0:pct>0;
+    var cls2=Math.abs(pct)<5?"neu":(kind==="spend"?"neu":(good?"pos":"neg"));
+    var ar2=Math.abs(pct)<5?"→":(pct>0?"↗":"↘");
+    return '<span class="'+cls2+'">'+ar2+" "+(pct>0?"+":"")+dec1.format(pct)+"%</span>";
+  }
+
+  // ---------- render ----------
+  var NAMES={"7":"Laatste 7 dagen","14":"Laatste 14 dagen","30":"Laatste 30 dagen","month":"Deze maand","lastmonth":"Vorige maand","custom":"Eigen periode"};
+
+  function render(){
+    if(!D) return;
+    var list=camps(),a=state.a,b=state.b;
+    var cur=sumRange(list,a,b);
+    var p1=prevRange(a,b,1),p2=prevRange(a,b,2);
+    var prev=p1?sumRange(list,p1[0],p1[1]):null;
+    var prev2=p2?sumRange(list,p2[0],p2[1]):null;
+    var periodTxt=dLabel(a)+" – "+dLabel(b);
+
+    $("heroLbl").textContent="Linkkliks, "+NAMES[state.period].toLowerCase()+", "+periodTxt;
+    $("heroBig").innerHTML=int.format(cur.clicks)+"<small>kliks</small>";
+    $("heroLine").innerHTML="<b>"+(cur.cpc!=null?eur2.format(cur.cpc):"–")+"</b> per klik, "+eur0.format(cur.spend)+" besteed, "+dec1.format(cur.clicks/cur.days)+" kliks per dag";
+    var sg=sumRange(D.campaigns.filter(function(k){return k.merk==="Studio Gym";}),a,b);
+    var ea=sumRange(D.campaigns.filter(function(k){return k.merk==="Easy Active";}),a,b);
+    var eaLive=D.campaigns.some(function(k){return k.merk==="Easy Active";});
+    $("heroLine2").textContent = state.merk==="Easy Active" && !eaLive ? "Easy Active is nog niet gekoppeld" :
+      "Studio Gym "+int.format(sg.clicks)+" kliks, Easy Active "+(eaLive?int.format(ea.clicks)+" kliks":"volgt");
+
+    function mini(t,rng,s,on){
+      if(!rng)return '<div class="mini"><div class="t">'+t+'</div><div class="d">buiten dataperiode</div><div class="v">–</div></div>';
+      return '<div class="mini'+(on?" on":"")+'"><div class="t">'+t+'</div><div class="d">'+dLabel(rng[0])+" – "+dLabel(rng[1])+'</div><div class="v">'+int.format(s.clicks)+' <small>kliks</small></div><div class="c">'+(s.cpc!=null?eur2.format(s.cpc):"–")+' per klik</div></div>';
+    }
+    $("minis").innerHTML=mini("Deze periode",[a,b],cur,true)+mini("Periode ervoor",p1,prev)+mini("Twee periodes terug",p2,prev2);
+
+    var active=list.filter(function(k){for(var i=a;i<=b;i++){if(k.s[i]>0)return true;}return false;}).length;
+    $("kpis").innerHTML=
+      kpi("Besteed in periode",eur0.format(cur.spend),delta(cur.spend,prev&&prev.spend,"spend")+" vs periode ervoor")+
+      kpi("Gemiddelde CPC",cur.cpc!=null?eur2.format(cur.cpc):"–",delta(cur.cpc,prev&&prev.cpc,"cpc")+(prev&&prev.cpc?" vs periode ervoor ("+eur2.format(prev.cpc)+")":""))+
+      kpi("Spend per dag",eur2.format(cur.spend/cur.days)+"<small> / dag</small>",active+" campagnes met spend")+
+      kpi("Kliks per dag",dec1.format(cur.clicks/cur.days),delta(cur.clicks,prev&&prev.clicks,"clicks",prev?prev.clicks:0)+" vs periode ervoor");
+
+    function brandCard(merk,soft){
+      var ks=D.campaigns.filter(function(k){return k.merk===merk;});
+      var n=D.locCount[merk]||(merk==="Easy Active"?EXPECTED_EASY_ACTIVE:0);
+      if(!ks.length){
+        return '<div class="card'+(soft?" soft":"")+'"><div class="k">'+merk+'<span class="tag">'+n+' locaties</span></div><div class="v">–</div><div class="s">Koppeling volgt, cijfers verschijnen zodra de accounts gekoppeld zijn</div></div>';
+      }
+      var r=sumRange(ks,a,b), pr=p1?sumRange(ks,p1[0],p1[1]):null;
+      return '<div class="card'+(soft?" soft":"")+'"><div class="k">'+merk+'<span class="tag">'+n+' locaties</span></div><div class="v">'+int.format(r.clicks)+'<small> kliks</small> '+delta(r.clicks,pr&&pr.clicks,"clicks",pr?pr.clicks:0)+'</div><div class="s"><b>'+(r.cpc?eur2.format(r.cpc):"–")+'</b> per klik, '+eur0.format(r.spend)+' besteed</div></div>';
+    }
+    $("brands").innerHTML=brandCard("Studio Gym",false)+brandCard("Easy Active",true);
+
+    renderLocTable(list,a,b,p1,cur);
+    renderCampTable(list,a,b,p1);
+    $("locDesc").textContent=NAMES[state.period]+", "+periodTxt+". Aandeel is het percentage van alle kliks.";
+    $("campDesc").textContent="Alle campagnes met spend in "+periodTxt+".";
+    $("legend").innerHTML=uniqueLocs(list).map(function(l){return '<span style="--c:'+D.colors[l]+'">'+esc(l)+"</span>";}).join("");
+    var w=chartWindow();
+    $("spendDesc").textContent="Opgestapeld per locatie, "+dLabel(w[0])+" – "+dLabel(w[1])+". Geselecteerde periode volledig gekleurd, overige dagen gedimd.";
+    updateCharts();
+    syncControls();
+  }
+  function kpi(k,v,s){return '<div class="card"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div>';}
+  function uniqueLocs(list){var o=[];list.forEach(function(k){if(o.indexOf(k.loc)<0)o.push(k.loc);});return o;}
+
+  function spark(arr,color){
+    var w=90,h=26,max=Math.max.apply(null,arr.concat([1])),step=arr.length>1?w/(arr.length-1):w;
+    var pts=arr.map(function(v,i){return (i*step).toFixed(1)+","+(h-2-(v/max)*(h-6)).toFixed(1);}).join(" ");
+    return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" aria-hidden="true"><polygon points="0,'+h+' '+pts+' '+w+','+h+'" fill="'+color+'" opacity=".15"/><polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  }
+
+  var sortLoc={key:"clicks",dir:-1},sortCamp={key:"spend",dir:-1};
+  function th(label,key,s){var on=s.key===key;return '<th data-key="'+key+'"'+(on?' aria-sort="'+(s.dir<0?"descending":"ascending")+'"':"")+'>'+label+'<span class="arr">'+(on&&s.dir>0?"▲":"▼")+'</span></th>';}
+  function sorter(s){return function(x,y){var xv=x[s.key],yv=y[s.key];if(typeof xv==="string")return xv.localeCompare(yv)*s.dir;return ((xv==null?-1:xv)-(yv==null?-1:yv))*s.dir;};}
+
+  function renderLocTable(list,a,b,p1,tot){
+    var rows=uniqueLocs(list).map(function(l){
+      var ks=list.filter(function(k){return k.loc===l;});
+      var r=sumRange(ks,a,b),pr=p1?sumRange(ks,p1[0],p1[1]):null;
+      var daily=[];for(var i=a;i<=b;i++){var c=0;ks.forEach(function(k){c+=k.c[i];});daily.push(c);}
+      return {loc:l,merk:ks[0].merk,color:D.colors[l],clicks:r.clicks,cpc:r.cpc,spend:r.spend,perday:r.spend/r.days,share:tot.clicks?r.clicks/tot.clicks:0,prev:pr,daily:daily};
+    });
+    rows.sort(sorter(sortLoc));
+    var html="<thead><tr>"+th("Locatie","loc",sortLoc)+th("Kliks","clicks",sortLoc)+th("CPC","cpc",sortLoc)+th("Besteed","spend",sortLoc)+th("Spend/dag","perday",sortLoc)+th("Aandeel","share",sortLoc)+'<th style="cursor:default">Verloop</th><th style="cursor:default">T.o.v. periode ervoor</th></tr></thead><tbody>';
+    rows.forEach(function(r){
+      html+='<tr><td><span class="loc"><span class="sq" style="background:'+r.color+'"></span>'+esc(r.loc)+'<span class="tag">'+esc(r.merk)+'</span></span></td>'+
+        "<td><b>"+int.format(r.clicks)+"</b></td><td>"+(r.cpc!=null?eur2.format(r.cpc):"–")+"</td><td>"+eur2.format(r.spend)+"</td><td>"+eur2.format(r.perday)+'</td>'+
+        '<td><span class="share">'+Math.round(r.share*100)+'% <span class="bar"><i style="width:'+(r.share*100)+'%;background:'+r.color+'"></i></span></span></td>'+
+        "<td>"+spark(r.daily,r.color)+"</td>"+
+        "<td>"+delta(r.clicks,r.prev&&r.prev.clicks,"clicks",r.prev?r.prev.clicks:0)+(r.prev?' <span class="neu">('+int.format(r.prev.clicks)+")</span>":"")+"</td></tr>";
+    });
+    pend().forEach(function(p){
+      html+='<tr class="pending"><td><span class="loc" style="font-weight:500"><span class="sq" style="background:'+p.color+'"></span>'+esc(p.loc)+'<span class="tag">'+esc(p.merk)+'</span></span></td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td colspan="2">'+esc(p.text)+'</td></tr>';
+    });
+    html+="</tbody><tfoot><tr><td>Totaal</td><td>"+int.format(tot.clicks)+"</td><td>"+(tot.cpc!=null?eur2.format(tot.cpc):"–")+"</td><td>"+eur2.format(tot.spend)+"</td><td>"+eur2.format(tot.spend/tot.days)+"</td><td></td><td></td><td></td></tr></tfoot>";
+    var t=$("locTable");t.innerHTML=html;
+    t.querySelectorAll("th[data-key]").forEach(function(h){h.onclick=function(){var k=h.dataset.key;sortLoc.dir=sortLoc.key===k?-sortLoc.dir:-1;sortLoc.key=k;render();};});
+  }
+
+  function renderCampTable(list,a,b,p1){
+    var rows=list.map(function(k){
+      var r=sumRange([k],a,b),pr=p1?sumRange([k],p1[0],p1[1]):null;
+      return {k:k,name:k.name,loc:k.loc,clicks:r.clicks,cpc:r.cpc,spend:r.spend,prev:pr};
+    }).filter(function(r){return r.spend>0;});
+    rows.sort(sorter(sortCamp));
+    var html="<thead><tr>"+th("Campagne","name",sortCamp)+th("Locatie","loc",sortCamp)+th("Kliks","clicks",sortCamp)+th("CPC","cpc",sortCamp)+th("Besteed","spend",sortCamp)+'<th style="cursor:default">CPC t.o.v. periode ervoor</th></tr></thead><tbody>';
+    rows.forEach(function(r){
+      html+='<tr><td><span class="camp" title="'+esc(r.name)+'">'+esc(r.name)+'</span></td><td><span class="loc" style="font-weight:500"><span class="sq" style="background:'+r.k.color+'"></span>'+esc(r.loc)+"</span></td><td><b>"+int.format(r.clicks)+"</b></td><td>"+(r.cpc!=null?eur2.format(r.cpc):"–")+"</td><td>"+eur2.format(r.spend)+"</td><td>"+delta(r.cpc,r.prev&&r.prev.cpc,"cpc")+"</td></tr>";
+    });
+    if(!rows.length)html+='<tr><td colspan="6" class="neu">Geen campagnes met spend in deze selectie.</td></tr>';
+    html+="</tbody>";
+    var t=$("campTable");t.innerHTML=html;
+    t.querySelectorAll("th[data-key]").forEach(function(h){h.onclick=function(){var k=h.dataset.key;sortCamp.dir=sortCamp.key===k?-sortCamp.dir:-1;sortCamp.key=k;render();};});
+  }
+
+  // ---------- grafieken ----------
+  var spendChart=null,cpcChart=null;
+  function inSel(i){return i>=state.a&&i<=state.b;}
+  function chartWindow(){
+    var len=state.b-state.a+1;
+    var span=Math.max(len*2,28);
+    var start=len>60 ? state.a : Math.max(0,state.b-span+1);
+    return [start,state.b];
+  }
+
+  function buildCharts(){
+    if(typeof Chart==="undefined"||!D)return;
+    if(spendChart)spendChart.destroy(); if(cpcChart)cpcChart.destroy();
+    Chart.defaults.font.family="Inter, system-ui, sans-serif"; Chart.defaults.color=cssVar("--muted");
+    var grid=cssVar("--grid");
+    spendChart=new Chart($("spendChart"),{
+      type:"bar",data:{labels:[],datasets:[]},
+      options:{responsive:true,maintainAspectRatio:false,animation:{duration:250},
+        scales:{x:{stacked:true,grid:{display:false},ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:10}},
+                y:{stacked:true,grid:{color:grid},border:{display:false},ticks:{callback:function(v){return "€"+v;}}}},
+        plugins:{legend:{display:false},tooltip:{mode:"index",intersect:false,callbacks:{
+          label:function(ctx){return " "+ctx.dataset.label+": "+eur2.format(ctx.raw);},
+          footer:function(items){var t=items.reduce(function(s,i){return s+i.raw;},0);return "Totaal: "+eur2.format(t);}}}}}
+    });
+    cpcChart=new Chart($("cpcChart"),{
+      type:"line",data:{labels:[],datasets:[{data:[],borderWidth:2,tension:.25,pointRadius:2.5}]},
+      options:{responsive:true,maintainAspectRatio:false,animation:{duration:250},
+        scales:{x:{grid:{display:false},ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:10}},
+                y:{beginAtZero:true,grid:{color:grid},border:{display:false},ticks:{callback:function(v){return eur2.format(v);}}}},
+        plugins:{legend:{display:false},tooltip:{callbacks:{label:function(ctx){return ctx.raw==null?" geen kliks":" CPC "+eur2.format(ctx.raw);}}}}}
+    });
+    updateCharts();
+  }
+
+  function updateCharts(){
+    if(!spendChart||!cpcChart)return;
+    var w=chartWindow(), list=camps(), labels=[], idx=[];
+    for(var i=w[0];i<=w[1];i++){labels.push(dLabel(i));idx.push(i);}
+    var byLoc={};
+    list.forEach(function(k){ if(!byLoc[k.loc]) byLoc[k.loc]=new Array(idx.length).fill(0); idx.forEach(function(di,j){byLoc[k.loc][j]+=k.s[di];}); });
+    spendChart.data.labels=labels;
+    spendChart.data.datasets=Object.keys(byLoc).map(function(l){
+      var col=D.colors[l];
+      return {label:l,data:byLoc[l].map(function(v){return Math.round(v*100)/100;}),backgroundColor:idx.map(function(di){return inSel(di)?col:hexA(col,.25);}),borderRadius:2,borderSkipped:false};
+    });
+    spendChart.update();
+
+    var accent=cssVar("--accent")||"#84D62B";
+    var cpc=idx.map(function(di){var s=0,c=0;list.forEach(function(k){s+=k.s[di];c+=k.c[di];});return c?Math.round(s/c*1000)/1000:null;});
+    cpcChart.data.labels=labels;
+    var ds=cpcChart.data.datasets[0];
+    ds.data=cpc;
+    ds.borderColor=accent;
+    ds.pointBackgroundColor=idx.map(function(di){return inSel(di)?accent:hexA("#84D62B",.3);});
+    ds.pointBorderColor=ds.pointBackgroundColor;
+    ds.segment={borderColor:function(ctx){return inSel(idx[ctx.p1DataIndex])?accent:hexA("#84D62B",.3);}};
+    cpcChart.update();
+  }
+
+  // ---------- bediening ----------
+  function syncControls(){
+    document.querySelectorAll("[data-period]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.period===state.period));});
+    document.querySelectorAll("[data-merk]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.merk===state.merk));});
+    $("from").value=iso(state.a); $("to").value=iso(state.b);
+  }
+  document.querySelectorAll("[data-period]").forEach(function(b){b.addEventListener("click",function(){if(!D)return;setPeriod(b.dataset.period);render();});});
+  document.querySelectorAll("[data-merk]").forEach(function(b){b.addEventListener("click",function(){if(!D)return;state.merk=b.dataset.merk;render();});});
+  function onDate(){
+    if(!D)return;
+    var fv=$("from").value, tv=$("to").value; if(!fv||!tv)return;
+    var fa=Math.max(0,Math.min(D.N-1,idxOf(fv))), fb=Math.max(0,Math.min(D.N-1,idxOf(tv)));
+    if(fa>fb){var t=fa;fa=fb;fb=t;}
+    state.period="custom";state.a=fa;state.b=fb;render();
+  }
+  $("from").addEventListener("change",onDate);
+  $("to").addEventListener("change",onDate);
+  $("retryBtn").addEventListener("click",function(){load(true);});
+
+  var root=document.documentElement;
+  try{var saved=localStorage.getItem("sg-theme");if(saved)root.setAttribute("data-theme",saved);}catch(e){}
+  $("themeBtn").addEventListener("click",function(){
+    var dark=root.getAttribute("data-theme")==="dark"||(!root.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme: dark)").matches);
+    var next=dark?"light":"dark";root.setAttribute("data-theme",next);
+    try{localStorage.setItem("sg-theme",next);}catch(e){}
+    buildCharts();
+  });
+
+  load(true);
+  setInterval(function(){load(false);},REFRESH_MS);
+})();
+</script>
+</body>
+</html>
